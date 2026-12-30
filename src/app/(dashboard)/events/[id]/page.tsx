@@ -264,7 +264,7 @@ export default function EventDetailPage() {
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">Mulai (24 jam)</label>
+              <label className="mb-1.5 block whitespace-nowrap text-xs font-semibold text-slate-700">Mulai</label>
               <input
                 type="text"
                 inputMode="numeric"
@@ -277,7 +277,7 @@ export default function EventDetailPage() {
             </div>
             <div>
               <div className="mb-1.5 flex items-center justify-between gap-1">
-                <label className="text-xs font-semibold text-slate-700">Selesai (24 jam)</label>
+                <label className="whitespace-nowrap text-xs font-semibold text-slate-700">Selesai</label>
                 <label className="flex cursor-pointer items-center gap-1 text-[10px] font-medium text-teal-700">
                   <input
                     type="checkbox"
