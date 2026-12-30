@@ -313,15 +313,6 @@ export default function EventGuestsPage() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={handlePickContacts}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:text-sm"
-            title="Pilih kontak dari HP (Chrome Android)"
-          >
-            <BookUser className="h-4 w-4 text-teal-600" />
-            Pilih Kontak
-          </button>
-          <button
-            type="button"
             onClick={() => setImportOpen(true)}
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:text-sm"
           >
