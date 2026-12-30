@@ -13,7 +13,6 @@ import {
   Loader2,
   MessageCircle,
   MessageSquareText,
-  Plus,
   Search,
   Send,
   Trash2,

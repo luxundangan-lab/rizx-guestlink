@@ -5,11 +5,9 @@ import Link from "next/link";
 import {
   ArrowRight,
   CalendarDays,
-  CheckCircle2,
   ExternalLink,
   Link2,
   MessageCircle,
-  MessageSquareHeart,
   Plus,
   Users,
 } from "lucide-react";
@@ -35,7 +33,6 @@ interface RecentRsvp {
 export default function DashboardOverviewPage() {
   const { events, dict, openWizard, setActiveEventId } = useApp();
   const [recentShares, setRecentShares] = useState<RecentShare[]>([]);
-  const [recentRsvps, setRecentRsvps] = useState<RecentRsvp[]>([]);
 
   useEffect(() => {
     let active = true;
@@ -44,7 +41,6 @@ export default function DashboardOverviewPage() {
       .then((data) => {
         if (!active || !data) return;
         setRecentShares(data.recentShares ?? []);
-        setRecentRsvps(data.recentRsvps ?? []);
       })
       .catch(() => {});
     return () => {

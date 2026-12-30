@@ -10,8 +10,6 @@ import {
   Megaphone,
   Menu,
   MessageSquareText,
-  MessagesSquare,
-  Plus,
   Settings,
   Users,
   WifiOff,
@@ -25,7 +23,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const {
-    user,
     locale,
     dict,
     switchLocale,
@@ -33,7 +30,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     activeEventId,
     setActiveEventId,
     isOffline,
-    openWizard,
     toast,
   } = useApp();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);

@@ -11,7 +11,6 @@ import {
   Loader2,
   MapPin,
   MessageSquareText,
-  MessagesSquare,
   Save,
   Users,
 } from "lucide-react";
