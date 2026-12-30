@@ -177,8 +177,8 @@ export function ImportGuestsModal({
               <FileSpreadsheet className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900">Import Tamu (CSV / XLSX)</h2>
-              <p className="text-xs text-slate-500">Preview, petakan kolom, dan validasi sebelum disimpan.</p>
+              <h2 className="text-base font-bold text-slate-900">Import Tamu (CSV / XLSX / VCF)</h2>
+              <p className="text-xs text-slate-500">Mendukung file Excel/CSV serta file kontak .vcf dari HP / Google Contacts.</p>
             </div>
           </div>
           <button
@@ -232,7 +232,7 @@ export function ImportGuestsModal({
                   <Upload className="h-5 w-5 text-slate-400" />
                   <div>
                     <div className="text-sm font-semibold text-slate-800">
-                      {file ? file.name : "Pilih file .csv atau .xlsx (maks 5 MB)"}
+                      {file ? file.name : "Pilih file .csv, .xlsx, atau .vcf (maks 5 MB)"}
                     </div>
                     <div className="text-xs text-slate-500">Baris pertama harus berupa nama kolom.</div>
                   </div>
@@ -249,7 +249,7 @@ export function ImportGuestsModal({
                     Pilih File
                     <input
                       type="file"
-                      accept=".csv,.xlsx"
+                      accept=".csv,.xlsx,.vcf"
                       className="hidden"
                       onChange={(e) => {
                         const selected = e.target.files?.[0];

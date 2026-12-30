@@ -123,6 +123,54 @@ function extractExcelCellValue(value: ExcelJS.CellValue): string {
   return "";
 }
 
+/**
+ * Parses vCard (.vcf) exported from Android, iOS, or Google Contacts.
+ */
+export function parseVcfText(rawText: string): { headers: string[]; rows: string[][] } {
+  const unfolded = rawText.replace(/\r\n[ \t]/g, "").replace(/\n[ \t]/g, "");
+  const cards = unfolded.split(/BEGIN:VCARD/i).slice(1);
+  const rows: string[][] = [];
+
+  for (const card of cards) {
+    const endIdx = card.search(/END:VCARD/i);
+    const body = endIdx >= 0 ? card.slice(0, endIdx) : card;
+    const lines = body.split(/\r?\n/);
+
+    let fullName = "";
+    let phone = "";
+    let city = "";
+
+    for (const line of lines) {
+      const colonIdx = line.indexOf(":");
+      if (colonIdx === -1) continue;
+      const key = line.slice(0, colonIdx).toUpperCase();
+      const value = line.slice(colonIdx + 1).trim();
+      if (!value) continue;
+
+      if ((key === "FN" || key.startsWith("FN;")) && !fullName) {
+        fullName = value;
+      } else if ((key === "N" || key.startsWith("N;")) && !fullName) {
+        const parts = value.split(";").map((p) => p.trim()).filter(Boolean);
+        if (parts.length > 0) fullName = parts.reverse().join(" ");
+      } else if ((key === "TEL" || key.startsWith("TEL;")) && !phone) {
+        phone = value;
+      } else if ((key === "ADR" || key.startsWith("ADR;")) && !city) {
+        const adrParts = value.split(";").map((p) => p.trim()).filter(Boolean);
+        if (adrParts.length > 0) city = adrParts[0];
+      }
+    }
+
+    if (fullName || phone) {
+      rows.push([fullName || phone, phone, city, ""]);
+    }
+  }
+
+  return {
+    headers: ["Nama Lengkap", "WhatsApp", "Kota", "Catatan"],
+    rows,
+  };
+}
+
 export async function parseImportSpreadsheet(
   buffer: Buffer,
   filename: string,
@@ -137,6 +185,8 @@ export async function parseImportSpreadsheet(
 
   if (lower.endsWith(".csv")) {
     parsed = parseCsvText(buffer.toString("utf8"));
+  } else if (lower.endsWith(".vcf")) {
+    parsed = parseVcfText(buffer.toString("utf8"));
   } else if (lower.endsWith(".xlsx")) {
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.load(buffer as unknown as ArrayBuffer);
@@ -166,7 +216,7 @@ export async function parseImportSpreadsheet(
     const rows = allRows.slice(1).map((r) => headers.map((_, idx) => r[idx] ?? ""));
     parsed = { headers, rows };
   } else {
-    throw new Error("Format file tidak didukung. Gunakan .csv atau .xlsx.");
+    throw new Error("Format file tidak didukung. Gunakan .csv, .xlsx, atau .vcf.");
   }
 
   if (parsed.rows.length > MAX_IMPORT_ROWS) {

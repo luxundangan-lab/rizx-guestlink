@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import {
+  BookUser,
   Check,
   Copy,
   Edit3,
@@ -83,6 +84,58 @@ export default function EventGuestsPage() {
     }, search ? 250 : 0);
     return () => clearTimeout(timer);
   }, [loadGuests, search]);
+
+  async function handlePickContacts() {
+    const nav = navigator as Navigator & {
+      contacts?: {
+        select: (
+          props: string[],
+          opts?: { multiple?: boolean },
+        ) => Promise<Array<{ name?: string[]; tel?: string[] }>>;
+      };
+    };
+
+    if (!nav.contacts || typeof nav.contacts.select !== "function") {
+      toast(
+        "Pilih kontak langsung hanya didukung di Chrome Android. Di desktop/iPhone, gunakan Import file kontak (.vcf) lewat tombol Import.",
+        "info",
+      );
+      return;
+    }
+
+    try {
+      const picked = await nav.contacts.select(["name", "tel"], { multiple: true });
+      if (!picked || picked.length === 0) return;
+
+      if (picked.length === 1) {
+        const c = picked[0];
+        setNewName((c.name?.[0] || "").trim());
+        setNewPhone((c.tel?.[0] || "").trim());
+        toast("Kontak diisi ke form. Klik Tambah untuk menyimpan.", "info");
+        return;
+      }
+
+      let addedCount = 0;
+      for (const c of picked) {
+        const fullName = (c.name?.[0] || c.tel?.[0] || "").trim();
+        const whatsappNumber = (c.tel?.[0] || "").trim() || null;
+        if (!fullName) continue;
+        const res = await fetch(`/api/events/${eventId}/guests`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fullName, whatsappNumber }),
+        });
+        if (res.ok) addedCount++;
+      }
+      if (addedCount > 0) {
+        toast(`${addedCount} kontak berhasil ditambahkan.`, "success");
+        await loadGuests();
+        await refreshEvents();
+      }
+    } catch {
+      toast("Akses kontak dibatalkan atau tidak tersedia.", "info");
+    }
+  }
 
   async function handleQuickAdd(e: React.FormEvent) {
     e.preventDefault();
@@ -261,11 +314,20 @@ export default function EventGuestsPage() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={handlePickContacts}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:text-sm"
+            title="Pilih kontak dari HP (Chrome Android)"
+          >
+            <BookUser className="h-4 w-4 text-teal-600" />
+            Pilih Kontak
+          </button>
+          <button
+            type="button"
             onClick={() => setImportOpen(true)}
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:text-sm"
           >
             <FileSpreadsheet className="h-4 w-4 text-teal-600" />
-            Import CSV/XLSX
+            Import CSV/XLSX/VCF
           </button>
           <button
             type="button"
