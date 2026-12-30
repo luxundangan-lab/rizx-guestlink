@@ -345,9 +345,13 @@ export default function EventMessagesPage() {
               <button
                 key={ph}
                 type="button"
-                onClick={() =>
-                  setDraftBody((prev) => `${prev}${prev.endsWith(" ") || prev.endsWith("\n") ? "" : " "}${ph}`)
-                }
+                onClick={() => {
+                  if (ph === "{link}" && draftBody.includes("{link}")) {
+                    toast("Placeholder {link} sudah ada di dalam pesan.", "info");
+                    return;
+                  }
+                  setDraftBody((prev) => `${prev}${prev.endsWith(" ") || prev.endsWith("\n") ? "" : " "}${ph}`);
+                }}
                 className="rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-bold text-teal-700 hover:bg-teal-100"
               >
                 {ph}

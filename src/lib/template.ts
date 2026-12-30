@@ -151,8 +151,10 @@ export function buildGuestInvitationLink(
   if (event.linkMode === "EXTERNAL_URL" && event.externalBaseUrl && isValidHttpUrl(event.externalBaseUrl)) {
     const url = new URL(event.externalBaseUrl.trim());
     const paramKey = (event.externalGuestParam || "to").trim().replace(/[^a-zA-Z0-9_-]/g, "") || "to";
-    url.searchParams.set(paramKey, guest.fullName.trim());
-    return url.toString();
+    url.searchParams.delete(paramKey);
+    const baseStr = url.toString();
+    const sep = baseStr.includes("?") ? "&" : "?";
+    return `${baseStr}${sep}${encodeURIComponent(paramKey)}=${encodeURIComponent(guest.fullName.trim())}`;
   }
 
   if (!rawToken) {

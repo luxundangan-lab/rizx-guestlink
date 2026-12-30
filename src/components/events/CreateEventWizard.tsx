@@ -517,7 +517,13 @@ export function CreateEventWizard() {
                       <button
                         key={ph}
                         type="button"
-                        onClick={() => setTemplateBody((prev) => `${prev}${prev.endsWith(" ") || prev.endsWith("\n") ? "" : " "}${ph}`)}
+                        onClick={() => {
+                          if (ph === "{link}" && templateBody.includes("{link}")) {
+                            toast("Placeholder {link} sudah ada di dalam pesan.", "info");
+                            return;
+                          }
+                          setTemplateBody((prev) => `${prev}${prev.endsWith(" ") || prev.endsWith("\n") ? "" : " "}${ph}`);
+                        }}
                         className="rounded-md bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-teal-700 hover:bg-teal-100"
                       >
                         {ph}

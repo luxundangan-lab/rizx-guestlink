@@ -50,7 +50,7 @@ describe("Message templates & link personalization", () => {
       "raw-token-xyz",
       "http://localhost:3000",
     );
-    assert.equal(link, "https://undanganlevigo.com/acara-kami?to=Bapak+Ahmad+%26+Keluarga");
+    assert.equal(link, "https://undanganlevigo.com/acara-kami?to=Bapak%20Ahmad%20%26%20Keluarga");
   });
 
   it("builds BUILTIN_GUESTBOOK links using unguessable token", () => {
