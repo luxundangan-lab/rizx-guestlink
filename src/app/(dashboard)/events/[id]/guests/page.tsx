@@ -366,13 +366,24 @@ export default function EventGuestsPage() {
             placeholder="Kota / Lokasi (opsional)"
             className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 sm:col-span-3"
           />
-          <input
-            type="text"
-            value={newPhone}
-            onChange={(e) => setNewPhone(e.target.value)}
-            placeholder="0812... (opsional)"
-            className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 sm:col-span-2"
-          />
+          <div className="relative sm:col-span-2">
+            <input
+              type="text"
+              value={newPhone}
+              onChange={(e) => setNewPhone(e.target.value)}
+              placeholder="0812... (opsional)"
+              className="w-full rounded-xl border border-slate-200 py-2.5 pl-3.5 pr-9 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+            />
+            <button
+              type="button"
+              onClick={handlePickContacts}
+              title="Pilih dari Kontak HP (Chrome Android)"
+              aria-label="Pilih dari Kontak"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1 text-teal-600 hover:bg-teal-50"
+            >
+              <BookUser className="h-4 w-4" />
+            </button>
+          </div>
           <button
             type="submit"
             disabled={adding || !newName.trim()}
