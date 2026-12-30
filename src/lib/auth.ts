@@ -117,12 +117,32 @@ async function getDefaultOwnerSession(): Promise<AuthSession | null> {
   if (process.env.REQUIRE_AUTH_FOR_TEST === "true") {
     return null;
   }
-  const owner = await prisma.user.findFirst({
+  let owner = await prisma.user.findFirst({
     where: { isActive: true, role: "OWNER" },
     include: { organization: true },
     orderBy: { createdAt: "asc" },
   });
-  if (!owner) return null;
+  if (!owner) {
+    // Auto-bootstrap default organization & owner on a fresh empty database
+    const org =
+      (await prisma.organization.findFirst()) ??
+      (await prisma.organization.create({
+        data: { name: "RIZX Studio", defaultLocale: "id" },
+      }));
+    const { hashPassword } = await import("./crypto");
+    owner = await prisma.user.create({
+      data: {
+        organizationId: org.id,
+        email: "owner@rizxguestlink.local",
+        name: "Admin",
+        passwordHash: hashPassword(generateSecureToken(16)),
+        role: "OWNER",
+        locale: "id",
+        isActive: true,
+      },
+      include: { organization: true },
+    });
+  }
   return {
     sessionId: "auto-owner-session",
     user: {
