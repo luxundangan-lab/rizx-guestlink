@@ -1,0 +1,181 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id            String     @id @default(uuid())
+  name          String
+  defaultLocale String     @default("id")
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  users         User[]
+  events        Event[]
+  auditLogs     AuditLog[]
+}
+
+model User {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  email          String       @unique
+  name           String
+  passwordHash   String
+  role           String       @default("STAFF") // OWNER | STAFF
+  locale         String       @default("id") // id | en
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  sessions       Session[]
+  shareEvents    ShareEvent[]
+  auditLogs      AuditLog[]
+
+  @@index([organizationId])
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Event {
+  id                 String             @id @default(uuid())
+  organizationId     String
+  organization       Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  title              String
+  hostNames          String
+  categoryIcon       String             @default("heart") // heart | calendar | users | gift | sparkles | mail
+  eventDate          String? // ISO date YYYY-MM-DD
+  startTime          String? // HH:mm
+  endTime            String? // HH:mm
+  venueName          String?
+  venueAddress       String?
+  description        String?
+  coverImageUrl      String?
+  publicSlug         String             @unique
+  linkMode           String             @default("EXTERNAL_URL") // EXTERNAL_URL | BUILTIN_GUESTBOOK
+  externalBaseUrl    String?
+  externalGuestParam String             @default("to")
+  status             String             @default("DRAFT") // DRAFT | PUBLISHED | ARCHIVED
+  rsvpEnabled        Boolean            @default(true)
+  guestbookEnabled   Boolean            @default(true)
+  publishedAt        DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  templates          MessageTemplate[]
+  guests             Guest[]
+  messages           GuestbookMessage[]
+
+  @@index([organizationId, status])
+}
+
+model MessageTemplate {
+  id        String   @id @default(uuid())
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  name      String
+  body      String
+  isDefault Boolean  @default(false)
+  isActive  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([eventId])
+}
+
+model Guest {
+  id             String                 @id @default(uuid())
+  eventId        String
+  event          Event                  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  fullName       String
+  whatsappNumber String?
+  location       String?
+  notes          String?
+  status         String                 @default("ACTIVE") // ACTIVE | ARCHIVED
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+  tokens         GuestInvitationToken[]
+  shareEvents    ShareEvent[]
+  rsvp           Rsvp?
+  messages       GuestbookMessage[]
+
+  @@index([eventId, status])
+  @@index([eventId, whatsappNumber])
+}
+
+model GuestInvitationToken {
+  id              String    @id @default(uuid())
+  guestId         String
+  guest           Guest     @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  tokenHash       String    @unique
+  tokenCiphertext String
+  expiresAt       DateTime?
+  revokedAt       DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@index([guestId])
+}
+
+model ShareEvent {
+  id          String   @id @default(uuid())
+  guestId     String
+  guest       Guest    @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  channel     String // WHATSAPP | COPY_LINK | COPY_MESSAGE
+  initiatedBy String?
+  actor       User?    @relation(fields: [initiatedBy], references: [id], onDelete: SetNull)
+  initiatedAt DateTime @default(now())
+  outcome     String // OPENED | COPIED | FAILED_TO_PREPARE
+  note        String?
+
+  @@index([guestId, initiatedAt])
+}
+
+model Rsvp {
+  id          String   @id @default(uuid())
+  guestId     String   @unique
+  guest       Guest    @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  response    String // ATTENDING | NOT_ATTENDING | MAYBE
+  respondedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model GuestbookMessage {
+  id               String   @id @default(uuid())
+  eventId          String
+  event            Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  guestId          String?
+  guest            Guest?   @relation(fields: [guestId], references: [id], onDelete: SetNull)
+  displayName      String
+  message          String
+  moderationStatus String   @default("VISIBLE") // PENDING | VISIBLE | HIDDEN
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([eventId, moderationStatus])
+}
+
+model AuditLog {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  actorId        String?
+  actor          User?        @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action         String
+  entityType     String
+  entityId       String
+  metadata       String?
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId, createdAt])
+}
