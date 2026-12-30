@@ -389,7 +389,7 @@ export default function EventGuestsPage() {
             disabled={adding || !newName.trim()}
             className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-700 disabled:opacity-60 sm:col-span-2"
           >
-            {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+            {adding && <Loader2 className="h-4 w-4 animate-spin" />}
             Tambah
           </button>
         </div>
