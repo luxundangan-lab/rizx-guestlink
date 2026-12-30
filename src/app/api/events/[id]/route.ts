@@ -168,6 +168,24 @@ export async function DELETE(
       return NextResponse.json({ error: "Acara tidak ditemukan." }, { status: 404 });
     }
 
+    const url = new URL(request.url);
+    const permanent = url.searchParams.get("permanent") === "true";
+
+    if (permanent) {
+      await prisma.event.delete({ where: { id: existing.id } });
+
+      await logAudit({
+        organizationId: auth.session.user.organizationId,
+        actorId: auth.session.user.id,
+        action: "EVENT_DELETED_PERMANENT",
+        entityType: "Event",
+        entityId: existing.id,
+        metadata: { title: existing.title },
+      });
+
+      return NextResponse.json({ deleted: true, id: existing.id });
+    }
+
     const updated = await prisma.event.update({
       where: { id: existing.id },
       data: { status: "ARCHIVED" },
